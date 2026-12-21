@@ -13,7 +13,16 @@ export interface InventoryItem {
   productName: string;
   categoryName: string;
   quantity: number;
+  safetyStock: number;
   updatedAt: Date;
+}
+
+export type StockLevel = "normal" | "low" | "sold_out";
+
+/** 수량 0은 안전재고와 상관없이 품절. 부족은 0 < 수량 < 안전재고(안전재고 0이면 부족이 없다). */
+export function stockLevelOf(quantity: number, safetyStock: number): StockLevel {
+  if (quantity === 0) return "sold_out";
+  return quantity < safetyStock ? "low" : "normal";
 }
 
 export type MovementKind = "inbound" | "outbound";

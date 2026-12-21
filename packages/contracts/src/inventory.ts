@@ -1,16 +1,22 @@
 import { z } from "zod";
 import { DateTimeSchema, IdempotencyKeySchema, IdSchema } from "./common.ts";
 
+/** 재고 상태. sold_out: 수량 0, low: 0 < 수량 < 안전재고, normal: 그 밖 */
+export const StockLevelSchema = z.enum(["normal", "low", "sold_out"]);
+export type StockLevel = z.infer<typeof StockLevelSchema>;
+
 export const InventoryItemSchema = z.object({
   productId: IdSchema,
   productName: z.string(),
   categoryName: z.string(),
   quantity: z.number().int(),
+  safetyStock: z.number().int().min(0),
+  stockLevel: StockLevelSchema,
   updatedAt: DateTimeSchema,
 });
 export type InventoryItem = z.infer<typeof InventoryItemSchema>;
 
-/** GET /api/admin/inventory (관리자). 상품 전부, 상품 id 순. 안전재고 미만 표시는 없다(과제). */
+/** GET /api/admin/inventory (관리자). 상품 전부, 상품 id 순. */
 export const InventoryListResponseSchema = z.object({ items: z.array(InventoryItemSchema) });
 export type InventoryListResponse = z.infer<typeof InventoryListResponseSchema>;
 

@@ -425,6 +425,8 @@ export type ListInventoryResponse = {
     productName: string;
     categoryName: string;
     quantity: number;
+    safetyStock: number;
+    stockLevel: "normal" | "low" | "sold_out";
     updatedAt: string;
   }[];
 };
@@ -439,6 +441,8 @@ export type ListInventoryMovementsResponse = {
     productName: string;
     categoryName: string;
     quantity: number;
+    safetyStock: number;
+    stockLevel: "normal" | "low" | "sold_out";
     updatedAt: string;
   };
   movements: {
@@ -469,6 +473,8 @@ export type RegisterInboundResponse = {
     productName: string;
     categoryName: string;
     quantity: number;
+    safetyStock: number;
+    stockLevel: "normal" | "low" | "sold_out";
     updatedAt: string;
   };
   movement: {

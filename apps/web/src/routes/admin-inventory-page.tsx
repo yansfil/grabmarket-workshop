@@ -1,4 +1,4 @@
-import { type InventoryItem, type InventoryMovement, MOVEMENT_KIND_LABELS } from "@grabmarket/contracts";
+import { type InventoryItem, type InventoryMovement, MOVEMENT_KIND_LABELS, type StockLevel } from "@grabmarket/contracts";
 import { useRef, useState } from "react";
 import { useLoaderData } from "react-router";
 import { streamed } from "../lib/streamed.ts";
@@ -9,6 +9,21 @@ import { Loaded } from "../components/loaded.tsx";
 import { Bone, EmptyState, FailureState } from "../components/states.tsx";
 import { formatShortTime } from "../lib/format.ts";
 import { useAsync } from "../lib/use-async.ts";
+
+/** 목록 필터. attention은 부족과 품절 둘 다. */
+type StockFilter = "all" | "attention" | "low" | "sold_out";
+
+const FILTERS: Record<StockFilter, { label: string; empty: string; matches: (level: StockLevel) => boolean }> = {
+  all: { label: "전체", empty: "등록된 상품이 없어요", matches: () => true },
+  attention: { label: "부족 · 품절", empty: "부족하거나 품절인 상품이 없어요", matches: (level) => level !== "normal" },
+  low: { label: "부족", empty: "부족한 상품이 없어요", matches: (level) => level === "low" },
+  sold_out: { label: "품절", empty: "품절인 상품이 없어요", matches: (level) => level === "sold_out" },
+};
+
+const LEVEL_BADGES: Record<Exclude<StockLevel, "normal">, { label: string; className: string }> = {
+  low: { label: "부족", className: "bg-status-preparing-bg text-status-preparing-text" },
+  sold_out: { label: "품절", className: "bg-danger-soft text-danger" },
+};
 
 export function inventoryLoader() {
   return { result: streamed(callApi("listInventory")) };
@@ -39,6 +54,7 @@ function InventoryView({ initial }: { initial: InventoryItem[] }) {
   const [historyVersion, setHistoryVersion] = useState(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [filter, setFilter] = useState<StockFilter>("all");
 
   if (items.length === 0) {
     return (
@@ -50,6 +66,10 @@ function InventoryView({ initial }: { initial: InventoryItem[] }) {
       </>
     );
   }
+
+  // 숫자는 필터와 상관없이 전체 상품 기준이다.
+  const countOf = (level: StockLevel) => items.filter((item) => item.stockLevel === level).length;
+  const visibleItems = items.filter((item) => FILTERS[filter].matches(item.stockLevel));
 
   return (
     <>
@@ -70,45 +90,93 @@ function InventoryView({ initial }: { initial: InventoryItem[] }) {
           입고 등록
         </Button>
       </div>
+      <div className="mb-3 flex flex-wrap items-center gap-3 text-sm">
+        {(["low", "sold_out"] as const).map((level) => (
+          <button
+            key={level}
+            type="button"
+            aria-pressed={filter === level}
+            onClick={() => {
+              setFilter(filter === level ? "all" : level);
+            }}
+            className={`rounded-pill px-3 py-1 font-bold ${LEVEL_BADGES[level].className} ${filter === level ? "outline-2 outline-ink" : ""}`}
+          >
+            {LEVEL_BADGES[level].label} {countOf(level)}
+          </button>
+        ))}
+        <label className="flex items-center gap-2 font-semibold text-ink">
+          <input
+            type="checkbox"
+            checked={filter === "attention"}
+            onChange={(event) => {
+              setFilter(event.target.checked ? "attention" : "all");
+            }}
+          />
+          부족한 상품만
+        </label>
+        {filter !== "all" && (
+          <span className="flex items-center gap-2 text-xs-plus text-ink-2">
+            {FILTERS[filter].label} 상품만 보는 중
+            <button
+              type="button"
+              onClick={() => {
+                setFilter("all");
+              }}
+              className="font-bold text-ink underline"
+            >
+              전체 보기
+            </button>
+          </span>
+        )}
+      </div>
       <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
         <div className="overflow-hidden rounded-md border border-line bg-ground">
-          <table className="w-full border-collapse text-left text-sm">
-            <thead>
-              <tr className="h-10 text-xs-plus text-ink-3">
-                <th scope="col" className="px-6 font-normal">
-                  상품
-                </th>
-                <th scope="col" className="px-3 font-normal">
-                  카테고리
-                </th>
-                <th scope="col" className="px-6 text-right font-normal">
-                  재고 수량
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((item) => {
-                const selected = item.productId === selectedId;
-                return (
-                  <tr key={item.productId} aria-selected={selected} className={`h-12 border-t border-line ${selected ? "bg-accent-soft" : ""}`}>
-                    <td className="px-6 font-semibold text-ink">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSelectedId(item.productId);
-                        }}
-                        className="text-left"
-                      >
-                        {item.productName}
-                      </button>
-                    </td>
-                    <td className="px-3 text-ink-2">{item.categoryName}</td>
-                    <td className={`px-6 text-right text-base font-extrabold ${item.quantity === 0 ? "text-ink-3" : "text-ink"}`}>{item.quantity}개</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+          {visibleItems.length === 0 ? (
+            <EmptyState title={FILTERS[filter].empty} hint="전체 보기로 돌아갈 수 있어요" />
+          ) : (
+            <table className="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr className="h-10 text-xs-plus text-ink-3">
+                  <th scope="col" className="px-6 font-normal">
+                    상품
+                  </th>
+                  <th scope="col" className="px-3 font-normal">
+                    카테고리
+                  </th>
+                  <th scope="col" className="px-6 text-right font-normal">
+                    재고 수량
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {visibleItems.map((item) => {
+                  const selected = item.productId === selectedId;
+                  return (
+                    <tr key={item.productId} aria-selected={selected} className={`h-12 border-t border-line ${selected ? "bg-accent-soft" : ""}`}>
+                      <td className="px-6 font-semibold text-ink">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedId(item.productId);
+                          }}
+                          className="text-left"
+                        >
+                          {item.productName}
+                        </button>
+                      </td>
+                      <td className="px-3 text-ink-2">{item.categoryName}</td>
+                      <td className={`px-6 text-right text-base font-extrabold ${item.quantity === 0 ? "text-ink-3" : "text-ink"}`}>
+                        {item.stockLevel !== "normal" && (
+                          <span className={`mr-2 rounded-sm px-2 py-1 text-xs-plus font-bold ${LEVEL_BADGES[item.stockLevel].className}`}>{LEVEL_BADGES[item.stockLevel].label}</span>
+                        )}
+                        {item.quantity}개
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
         </div>
         <History item={items.find((item) => item.productId === selectedId) ?? null} version={historyVersion} />
       </div>

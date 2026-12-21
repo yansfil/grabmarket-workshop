@@ -1,4 +1,4 @@
-import { ApiErrorResponseSchema, InboundResponseSchema, InventoryMovementsResponseSchema, ROUTES, buildPath } from "@grabmarket/contracts";
+import { ApiErrorResponseSchema, InboundResponseSchema, InventoryListResponseSchema, InventoryMovementsResponseSchema, ROUTES, buildPath } from "@grabmarket/contracts";
 import { describe, expect, it } from "vitest";
 import { ACCOUNT, createTestApp, loginAs, PRODUCT } from "./support/test-app.ts";
 
@@ -27,5 +27,32 @@ describe("재고 입고", () => {
     const admin = await loginAs(app, ACCOUNT.admin);
     await admin.post(buildPath(ROUTES.adminInventoryInbound, { productId: 999 })).send({ idempotencyKey: crypto.randomUUID(), quantity: 1 }).expect(404);
     await admin.get(buildPath(ROUTES.adminInventoryMovements, { productId: 999 })).expect(404);
+  });
+});
+
+describe("안전재고 부족 · 품절", () => {
+  it.each([
+    { quantity: 4, safetyStock: 5, level: "low" },
+    { quantity: 5, safetyStock: 5, level: "normal" },
+    { quantity: 0, safetyStock: 5, level: "sold_out" },
+    { quantity: 0, safetyStock: 0, level: "sold_out" },
+    { quantity: 1, safetyStock: 0, level: "normal" },
+  ])("수량 $quantity · 안전재고 $safetyStock 은 $level 이다", async ({ quantity, safetyStock, level }) => {
+    const { app, db } = createTestApp();
+    db.prepare("UPDATE inventory SET quantity = ?, safety_stock = ? WHERE product_id = ?").run(quantity, safetyStock, PRODUCT.charger);
+    const admin = await loginAs(app, ACCOUNT.admin);
+
+    const list = InventoryListResponseSchema.parse((await admin.get(ROUTES.adminInventory).expect(200)).body);
+
+    expect(list.items.find((item) => item.productId === PRODUCT.charger)).toMatchObject({ quantity, safetyStock, stockLevel: level });
+  });
+
+  it("입고로 안전재고 이상이 되면 입고 응답의 상태가 바로 정상이 된다", async () => {
+    const { app } = createTestApp();
+    const admin = await loginAs(app, ACCOUNT.admin);
+
+    const response = await admin.post(buildPath(ROUTES.adminInventoryInbound, { productId: PRODUCT.charger })).send({ idempotencyKey: crypto.randomUUID(), quantity: 2 }).expect(201);
+
+    expect(InboundResponseSchema.parse(response.body).item).toMatchObject({ quantity: 5, safetyStock: 5, stockLevel: "normal" });
   });
 });
