@@ -16,6 +16,7 @@ import { Icon, type IconName } from "../components/icon.tsx";
 import { InquiryBadge } from "../components/inquiry-badge.tsx";
 import { InquiryPhotos } from "../components/inquiry-photos.tsx";
 import { Loaded } from "../components/loaded.tsx";
+import { RefundPanel } from "../components/refund-panel.tsx";
 import { Bone, EmptyState } from "../components/states.tsx";
 import { StatusBadge } from "../components/status-badge.tsx";
 import { formatDate, formatShortTime, krw } from "../lib/format.ts";
@@ -117,7 +118,11 @@ function InquiryDetail({ detail, templates }: { detail: InquiryDetailResponse; t
               ]}
             />
           </Card>
-          {order !== null && <OrderCard order={order} link={user?.role === "admin" ? { to: `/admin/orders/${String(order.id)}`, label: "주문 상세" } : null} />}
+          {order !== null && (
+            <OrderCard order={order} link={user?.role === "admin" ? { to: `/admin/orders/${String(order.id)}`, label: "주문 상세" } : null}>
+              {detail.refund !== null && <RefundPanel inquiryId={inquiry.id} refund={detail.refund} />}
+            </OrderCard>
+          )}
           {order !== null && <PaymentCard payments={detail.payments} link={DEV_CONSOLE ? { to: `/_partners?q=${encodeURIComponent(order.orderNumber)}`, label: "거래 기록" } : null} />}
           {order !== null && <ParcelCard parcels={detail.parcels} link={DEV_CONSOLE && detail.parcels.length > 0 ? { to: `/_partners/parcels?q=${encodeURIComponent(order.orderNumber)}`, label: "배송 추적" } : null} />}
           <MessagesCard messages={detail.messages} hasPhone={customer.phone !== null} />
@@ -346,7 +351,7 @@ function Rows({ rows, mono = [] }: { rows: [string, ReactNode][]; mono?: string[
   );
 }
 
-function OrderCard({ order, link }: { order: NonNullable<InquiryDetailResponse["order"]>; link: CardLink }) {
+function OrderCard({ order, link, children }: { order: NonNullable<InquiryDetailResponse["order"]>; link: CardLink; children: ReactNode }) {
   const money: [string, number, boolean][] = [
     ["배송비", order.shippingFee, false],
     ["쿠폰", -order.couponDiscount, order.couponDiscount === 0],
@@ -392,6 +397,7 @@ function OrderCard({ order, link }: { order: NonNullable<InquiryDetailResponse["
           </li>
         )}
       </ul>
+      {children}
     </Card>
   );
 }

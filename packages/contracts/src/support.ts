@@ -178,6 +178,33 @@ export const SupportOrderSchema = z.object({
 });
 export type SupportOrder = z.infer<typeof SupportOrderSchema>;
 
+/** 부분 환불에서 고를 수 있는 줄. blockedReason이 있으면 이 주문은 환불할 수 없다 */
+export const RefundOptionsSchema = z.object({
+  blockedReason: z.string().nullable(),
+  lines: z.array(z.object({ orderItemId: IdSchema, productName: z.string(), quantity: z.number().int().positive(), refundableQuantity: z.number().int().nonnegative() })),
+});
+export type RefundOptions = z.infer<typeof RefundOptionsSchema>;
+
+/**
+ * POST /api/support/inquiries/:inquiryId/refund-preview (상담원 · 운영자). 고른 줄 · 수량의 환불 금액을 계산만 한다.
+ * 아무것도 바꾸지 않는다. 잘못 고르면 400, 환불할 수 없는 주문이면 409 REFUND_NOT_ALLOWED.
+ */
+export const RefundPreviewRequestSchema = z.object({
+  items: z.array(z.object({ orderItemId: IdSchema, quantity: z.number().int().positive() })).min(1, "환불할 상품을 골라 주세요").max(100),
+});
+export type RefundPreviewRequest = z.infer<typeof RefundPreviewRequestSchema>;
+
+/** 줄마다 amount(상품 금액) − couponShare(쿠폰 몫) = refundAmount. total = card + points */
+export const RefundPreviewResponseSchema = z.object({
+  lines: z.array(
+    z.object({ orderItemId: IdSchema, productName: z.string(), quantity: z.number().int().positive(), amount: MoneySchema, couponShare: MoneySchema, refundAmount: MoneySchema }),
+  ),
+  total: MoneySchema,
+  card: MoneySchema,
+  points: MoneySchema,
+});
+export type RefundPreviewResponse = z.infer<typeof RefundPreviewResponseSchema>;
+
 export const SupportOrderRowSchema = z.object({
   id: IdSchema,
   orderNumber: z.string(),
@@ -253,6 +280,8 @@ export const InquiryDetailResponseSchema = z.object({
   inquiry: SupportInquirySchema,
   customer: SupportCustomerSchema,
   order: SupportOrderSchema.nullable(),
+  /** 주문이 없는 문의면 null */
+  refund: RefundOptionsSchema.nullable(),
   recentOrders: z.array(SupportOrderRowSchema),
   payments: z.array(SupportPaymentSchema),
   parcels: z.array(SupportParcelSchema),

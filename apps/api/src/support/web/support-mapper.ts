@@ -4,12 +4,14 @@ import {
   type InquiryDetailResponse,
   type InquiryPhoto,
   type MyInquiry,
+  type RefundPreviewResponse,
   type ReplyTemplatesResponse,
   ROUTES,
   type SupportMessage,
   buildPath,
 } from "@grabmarket/contracts";
 import type { AnswerResult, InboxPage, InquiryDetail } from "../application/support-service.ts";
+import type { RefundQuote } from "../domain/refund.ts";
 import type { MessageRecord, ParcelRecord } from "../domain/customer-records.ts";
 import type { Inquiry, ReplyTemplate } from "../domain/inquiry.ts";
 
@@ -103,6 +105,7 @@ export function toDetailDto(detail: InquiryDetail): InquiryDetailResponse {
       inquiryCount: customer.inquiryCount,
     },
     order: order === null ? null : { ...order, createdAt: order.createdAt.toISOString() },
+    refund: detail.refund,
     recentOrders: detail.recentOrders.map((row) => ({ ...row, createdAt: row.createdAt.toISOString() })),
     payments: detail.payments.map((payment) => ({
       id: payment.id,
@@ -123,6 +126,10 @@ export function toAnswerDto(result: AnswerResult): AnswerInquiryResponse {
     ...toDetailDto(result.detail),
     repeated: result.repeated,
   };
+}
+
+export function toRefundPreviewDto(quote: RefundQuote): RefundPreviewResponse {
+  return { lines: quote.lines, total: quote.total, card: quote.card, points: quote.points };
 }
 
 export function toTemplatesDto(templates: ReplyTemplate[]): ReplyTemplatesResponse {

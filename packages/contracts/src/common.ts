@@ -43,6 +43,7 @@ export const ErrorCodeSchema = z.enum([
   "PAYMENT_NOT_CANCELLABLE",
   /** 409 이미 다른 내용으로 답한 문의에 답하려 했다. */
   "INQUIRY_ALREADY_ANSWERED",
+  "REFUND_NOT_ALLOWED",
   /** 500 서버 오류. 자세한 내용은 서버 로그에만 남는다. */
   "INTERNAL_ERROR",
 ]);

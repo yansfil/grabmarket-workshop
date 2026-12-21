@@ -1089,6 +1089,15 @@ export type GetInquiryResponse = {
     paidAmount: number;
     refundedAmount: number;
   } | null;
+  refund: {
+    blockedReason: string | null;
+    lines: {
+      orderItemId: number;
+      productName: string;
+      quantity: number;
+      refundableQuantity: number;
+    }[];
+  } | null;
   recentOrders: {
     id: number;
     orderNumber: string;
@@ -1186,6 +1195,15 @@ export type AssignInquiryResponse = {
     pointUsed: number;
     paidAmount: number;
     refundedAmount: number;
+  } | null;
+  refund: {
+    blockedReason: string | null;
+    lines: {
+      orderItemId: number;
+      productName: string;
+      quantity: number;
+      refundableQuantity: number;
+    }[];
   } | null;
   recentOrders: {
     id: number;
@@ -1288,6 +1306,15 @@ export type SaveInquiryDraftResponse = {
     pointUsed: number;
     paidAmount: number;
     refundedAmount: number;
+  } | null;
+  refund: {
+    blockedReason: string | null;
+    lines: {
+      orderItemId: number;
+      productName: string;
+      quantity: number;
+      refundableQuantity: number;
+    }[];
   } | null;
   recentOrders: {
     id: number;
@@ -1392,6 +1419,15 @@ export type AnswerInquiryResponse = {
     paidAmount: number;
     refundedAmount: number;
   } | null;
+  refund: {
+    blockedReason: string | null;
+    lines: {
+      orderItemId: number;
+      productName: string;
+      quantity: number;
+      refundableQuantity: number;
+    }[];
+  } | null;
   recentOrders: {
     id: number;
     orderNumber: string;
@@ -1431,6 +1467,31 @@ export type AnswerInquiryResponse = {
   repeated: boolean;
 };
 
+export type PreviewRefundParams = {
+  inquiryId: number;
+};
+
+export type PreviewRefundBody = {
+  items: {
+    orderItemId: number;
+    quantity: number;
+  }[];
+};
+
+export type PreviewRefundResponse = {
+  lines: {
+    orderItemId: number;
+    productName: string;
+    quantity: number;
+    amount: number;
+    couponShare: number;
+    refundAmount: number;
+  }[];
+  total: number;
+  card: number;
+  points: number;
+};
+
 export type ListReplyTemplatesResponse = {
   templates: {
     id: number;
@@ -1444,7 +1505,7 @@ export type ListReplyTemplatesResponse = {
 
 export type ApiErrorResponse = {
   error: {
-    code: "VALIDATION_FAILED" | "INVALID_CREDENTIALS" | "UNAUTHENTICATED" | "FORBIDDEN" | "ADMIN_CANNOT_ORDER" | "NOT_FOUND" | "REVIEW_NOT_WRITABLE" | "REVIEW_ALREADY_WRITTEN" | "INSUFFICIENT_STOCK" | "INVALID_STATUS_TRANSITION" | "IDEMPOTENCY_KEY_REUSED" | "ORDER_NOT_CANCELLABLE" | "PAYMENT_NOT_CANCELLABLE" | "INQUIRY_ALREADY_ANSWERED" | "INTERNAL_ERROR";
+    code: "VALIDATION_FAILED" | "INVALID_CREDENTIALS" | "UNAUTHENTICATED" | "FORBIDDEN" | "ADMIN_CANNOT_ORDER" | "NOT_FOUND" | "REVIEW_NOT_WRITABLE" | "REVIEW_ALREADY_WRITTEN" | "INSUFFICIENT_STOCK" | "INVALID_STATUS_TRANSITION" | "IDEMPOTENCY_KEY_REUSED" | "ORDER_NOT_CANCELLABLE" | "PAYMENT_NOT_CANCELLABLE" | "INQUIRY_ALREADY_ANSWERED" | "REFUND_NOT_ALLOWED" | "INTERNAL_ERROR";
     message: string;
     fieldErrors?: {
       [key: string]: string[];
@@ -1925,6 +1986,15 @@ export interface ApiEndpoints {
     query: never;
     body: AnswerInquiryBody;
     response: AnswerInquiryResponse;
+  };
+  previewRefund: {
+    method: "POST";
+    path: "/api/support/inquiries/:inquiryId/refund-preview";
+    access: "staff";
+    params: PreviewRefundParams;
+    query: never;
+    body: PreviewRefundBody;
+    response: PreviewRefundResponse;
   };
   listReplyTemplates: {
     method: "GET";

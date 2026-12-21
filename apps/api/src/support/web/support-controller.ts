@@ -4,6 +4,7 @@ import {
   InboxQuerySchema,
   InquiryParamsSchema,
   InquiryPhotoParamsSchema,
+  RefundPreviewRequestSchema,
   ROUTES,
   SaveDraftRequestSchema,
   buildPath,
@@ -12,8 +13,9 @@ import type { Router } from "express";
 import type { Controller } from "../../shared/web/controller.ts";
 import { parsePhotoBody, photoBodyParser } from "../../shared/web/photo-upload.ts";
 import { requireCustomer, requireStaff, requireUser } from "../../shared/web/session.ts";
+import type { RefundService } from "../application/refund-service.ts";
 import type { SupportService } from "../application/support-service.ts";
-import { toAnswerDto, toDetailDto, toInboxDto, toMyInquiryDto, toTemplatesDto } from "./support-mapper.ts";
+import { toAnswerDto, toDetailDto, toInboxDto, toMyInquiryDto, toRefundPreviewDto, toTemplatesDto } from "./support-mapper.ts";
 
 /** 상담원 머리 메뉴의 숫자 중 리뷰 신고 처리 대기 수. 리뷰 모듈이 센다. */
 export interface PendingReportCounter {
@@ -23,10 +25,12 @@ export interface PendingReportCounter {
 export class SupportController implements Controller {
   readonly #support: SupportService;
   readonly #reports: PendingReportCounter;
+  readonly #refunds: RefundService;
 
-  constructor(support: SupportService, reports: PendingReportCounter) {
+  constructor(support: SupportService, reports: PendingReportCounter, refunds: RefundService) {
     this.#support = support;
     this.#reports = reports;
+    this.#refunds = refunds;
   }
 
   register(router: Router): void {
@@ -105,6 +109,13 @@ export class SupportController implements Controller {
       const { inquiryId } = InquiryParamsSchema.parse(req.params);
       const body = AnswerInquiryRequestSchema.parse(req.body);
       res.json(toAnswerDto(this.#support.answer(staff, inquiryId, body)));
+    });
+
+    router.post(ROUTES.supportRefundPreview, (req, res) => {
+      requireStaff(res);
+      const { inquiryId } = InquiryParamsSchema.parse(req.params);
+      const { items } = RefundPreviewRequestSchema.parse(req.body);
+      res.json(toRefundPreviewDto(this.#refunds.preview(inquiryId, items)));
     });
 
     router.get(ROUTES.supportTemplates, (_req, res) => {

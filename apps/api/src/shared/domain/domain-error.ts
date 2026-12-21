@@ -13,7 +13,8 @@ export type DomainErrorCode =
   | "IDEMPOTENCY_KEY_REUSED"
   | "ORDER_NOT_CANCELLABLE"
   | "PAYMENT_NOT_CANCELLABLE"
-  | "INQUIRY_ALREADY_ANSWERED";
+  | "INQUIRY_ALREADY_ANSWERED"
+  | "REFUND_NOT_ALLOWED";
 
 export interface StockShortage {
   productId: number;

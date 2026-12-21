@@ -57,6 +57,7 @@ export const ROUTES = {
   supportInquiryAssign: "/api/support/inquiries/:inquiryId/assign",
   supportInquiryDraft: "/api/support/inquiries/:inquiryId/draft",
   supportInquiryAnswer: "/api/support/inquiries/:inquiryId/answer",
+  supportRefundPreview: "/api/support/inquiries/:inquiryId/refund-preview",
   supportTemplates: "/api/support/templates",
 } as const;
 

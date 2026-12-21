@@ -35,6 +35,7 @@ import {
   statusAfterAssign,
   TEMPLATE_USAGE_DAYS,
 } from "../domain/inquiry.ts";
+import type { RefundOptions, RefundService } from "./refund-service.ts";
 
 export interface CreateInquiryInput {
   idempotencyKey: string;
@@ -65,6 +66,7 @@ export interface InquiryDetail {
   inquiry: Inquiry;
   customer: CustomerProfile & { inquiryCount: number };
   order: CustomerOrder | null;
+  refund: RefundOptions | null;
   recentOrders: CustomerOrderRow[];
   payments: PaymentRecord[];
   parcels: ParcelRecord[];
@@ -90,13 +92,15 @@ export class SupportService {
   readonly #inquiries: InquiryRepository;
   readonly #records: CustomerRecords;
   readonly #partners: SupportPartners;
+  readonly #refunds: RefundService;
   readonly #uow: UnitOfWork;
   readonly #clock: Clock;
 
-  constructor(inquiries: InquiryRepository, records: CustomerRecords, partners: SupportPartners, uow: UnitOfWork, clock: Clock) {
+  constructor(inquiries: InquiryRepository, records: CustomerRecords, partners: SupportPartners, refunds: RefundService, uow: UnitOfWork, clock: Clock) {
     this.#inquiries = inquiries;
     this.#records = records;
     this.#partners = partners;
+    this.#refunds = refunds;
     this.#uow = uow;
     this.#clock = clock;
   }
@@ -223,6 +227,7 @@ export class SupportService {
       inquiry,
       customer: { ...customer, inquiryCount: this.#inquiries.countOfCustomer(customer.id) },
       order,
+      refund: order === null ? null : this.#refunds.options(order),
       recentOrders: this.#records.recentOrders(customer.id, SUPPORT_RECENT_ORDER_LIMIT),
       payments: order === null ? [] : this.#partners.payments.forOrder(order.orderNumber),
       parcels: order === null ? [] : this.#partners.courier.forOrder(order.orderNumber),

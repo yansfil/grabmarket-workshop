@@ -7483,6 +7483,62 @@
                         }
                       ]
                     },
+                    "refund": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "blockedReason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "lines": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "orderItemId": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "productName": {
+                                    "type": "string"
+                                  },
+                                  "quantity": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "refundableQuantity": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "orderItemId",
+                                  "productName",
+                                  "quantity",
+                                  "refundableQuantity"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "blockedReason",
+                            "lines"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "recentOrders": {
                       "type": "array",
                       "items": {
@@ -7693,6 +7749,7 @@
                     "inquiry",
                     "customer",
                     "order",
+                    "refund",
                     "recentOrders",
                     "payments",
                     "parcels",
@@ -8079,6 +8136,62 @@
                         }
                       ]
                     },
+                    "refund": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "blockedReason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "lines": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "orderItemId": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "productName": {
+                                    "type": "string"
+                                  },
+                                  "quantity": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "refundableQuantity": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "orderItemId",
+                                  "productName",
+                                  "quantity",
+                                  "refundableQuantity"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "blockedReason",
+                            "lines"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "recentOrders": {
                       "type": "array",
                       "items": {
@@ -8289,6 +8402,7 @@
                     "inquiry",
                     "customer",
                     "order",
+                    "refund",
                     "recentOrders",
                     "payments",
                     "parcels",
@@ -8694,6 +8808,62 @@
                         }
                       ]
                     },
+                    "refund": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "blockedReason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "lines": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "orderItemId": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "productName": {
+                                    "type": "string"
+                                  },
+                                  "quantity": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "refundableQuantity": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "orderItemId",
+                                  "productName",
+                                  "quantity",
+                                  "refundableQuantity"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "blockedReason",
+                            "lines"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "recentOrders": {
                       "type": "array",
                       "items": {
@@ -8904,6 +9074,7 @@
                     "inquiry",
                     "customer",
                     "order",
+                    "refund",
                     "recentOrders",
                     "payments",
                     "parcels",
@@ -9323,6 +9494,62 @@
                         }
                       ]
                     },
+                    "refund": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "blockedReason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "lines": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "orderItemId": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "productName": {
+                                    "type": "string"
+                                  },
+                                  "quantity": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "refundableQuantity": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "orderItemId",
+                                  "productName",
+                                  "quantity",
+                                  "refundableQuantity"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "blockedReason",
+                            "lines"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "recentOrders": {
                       "type": "array",
                       "items": {
@@ -9536,11 +9763,161 @@
                     "inquiry",
                     "customer",
                     "order",
+                    "refund",
                     "recentOrders",
                     "payments",
                     "parcels",
                     "messages",
                     "repeated"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "실패. code로 이유를 가린다",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/support/inquiries/{inquiryId}/refund-preview": {
+      "post": {
+        "operationId": "previewRefund",
+        "x-access": "staff",
+        "description": "권한: 상담원 · 관리자",
+        "parameters": [
+          {
+            "name": "inquiryId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "orderItemId": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "quantity": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "orderItemId",
+                        "quantity"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "items"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "성공",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "lines": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "orderItemId": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "productName": {
+                            "type": "string"
+                          },
+                          "quantity": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "amount": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "couponShare": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "refundAmount": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "orderItemId",
+                          "productName",
+                          "quantity",
+                          "amount",
+                          "couponShare",
+                          "refundAmount"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "card": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "points": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "lines",
+                    "total",
+                    "card",
+                    "points"
                   ],
                   "additionalProperties": false
                 }
@@ -9668,6 +10045,7 @@
                   "ORDER_NOT_CANCELLABLE",
                   "PAYMENT_NOT_CANCELLABLE",
                   "INQUIRY_ALREADY_ANSWERED",
+                  "REFUND_NOT_ALLOWED",
                   "INTERNAL_ERROR"
                 ]
               },

@@ -63,6 +63,8 @@ import {
   MyInquiryResponseSchema,
   ReplyTemplatesResponseSchema,
   SaveDraftRequestSchema,
+  RefundPreviewRequestSchema,
+  RefundPreviewResponseSchema,
   SupportSummaryResponseSchema,
 } from "./support.ts";
 import { ROUTES } from "./routes.ts";
@@ -148,5 +150,6 @@ export const ENDPOINTS = {
   assignInquiry: { method: "POST", path: ROUTES.supportInquiryAssign, access: "staff", params: InquiryParamsSchema, response: InquiryDetailResponseSchema },
   saveInquiryDraft: { method: "POST", path: ROUTES.supportInquiryDraft, access: "staff", params: InquiryParamsSchema, body: SaveDraftRequestSchema, response: InquiryDetailResponseSchema },
   answerInquiry: { method: "POST", path: ROUTES.supportInquiryAnswer, access: "staff", params: InquiryParamsSchema, body: AnswerInquiryRequestSchema, response: AnswerInquiryResponseSchema },
+  previewRefund: { method: "POST", path: ROUTES.supportRefundPreview, access: "staff", params: InquiryParamsSchema, body: RefundPreviewRequestSchema, response: RefundPreviewResponseSchema },
   listReplyTemplates: { method: "GET", path: ROUTES.supportTemplates, access: "staff", response: ReplyTemplatesResponseSchema },
 } as const satisfies Record<string, Endpoint>;

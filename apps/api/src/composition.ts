@@ -34,9 +34,11 @@ import { ReviewService } from "./reviews/application/review-service.ts";
 import { SqliteReviewRepository } from "./reviews/infra/sqlite-review-repository.ts";
 import { ReviewController } from "./reviews/web/review-controller.ts";
 import { SqliteUnitOfWork } from "./shared/infra/sqlite-unit-of-work.ts";
+import { RefundService } from "./support/application/refund-service.ts";
 import { SupportService } from "./support/application/support-service.ts";
 import { SqliteCustomerRecords } from "./support/infra/sqlite-customer-records.ts";
 import { SqliteInquiryRepository } from "./support/infra/sqlite-inquiry-repository.ts";
+import { SqliteRefundRecords } from "./support/infra/sqlite-refund-records.ts";
 import { SupportController } from "./support/web/support-controller.ts";
 import { HealthController } from "./shared/web/health-controller.ts";
 import { bootLegacy, LegacyRoutes } from "./legacy/legacyBootstrap.ts";
@@ -111,13 +113,16 @@ export function composeServices({ db, clock, partners = DEFAULT_PARTNERS }: AppD
   const adminOrders = new AdminOrderService(orderRepository, uow, clock);
   const reviews = new ReviewService(new SqliteReviewRepository(db), uow, clock);
   const partnerServices = composePartners(db, clock, uow, partners);
-  const support = new SupportService(new SqliteInquiryRepository(db), new SqliteCustomerRecords(db), partnerServices, uow, clock);
-  return { uow, clock, auth, catalog, events, inventory, orders, adminOrders, orderRepository, reviews, support, ...partnerServices };
+  const inquiries = new SqliteInquiryRepository(db);
+  const customerRecords = new SqliteCustomerRecords(db);
+  const refunds = new RefundService(inquiries, customerRecords, new SqliteRefundRecords(db), partnerServices.payments);
+  const support = new SupportService(inquiries, customerRecords, partnerServices, refunds, uow, clock);
+  return { uow, clock, auth, catalog, events, inventory, orders, adminOrders, orderRepository, reviews, support, refunds, ...partnerServices };
 }
 
 export function composeApp(dependencies: AppDependencies): Express {
   const services = composeServices(dependencies);
-  const { auth, catalog, events, inventory, orders, adminOrders, orderRepository, reviews, support } = services;
+  const { auth, catalog, events, inventory, orders, adminOrders, orderRepository, reviews, support, refunds } = services;
   bootLegacy(dependencies.db, services);
   const devControllers = (dependencies.partners ?? DEFAULT_PARTNERS).consoleEnabled 
     ? [new PartnersConsoleController(services), new McpController(new CsDeskService(support, services.courier))]
@@ -134,7 +139,7 @@ export function composeApp(dependencies: AppDependencies): Express {
     new AdminOrderController(adminOrders),
     new InventoryController(inventory),
     new ReviewController(reviews),
-    new SupportController(support, reviews),
+    new SupportController(support, reviews, refunds),
     new LegacyRoutes(),
   ]);
 }
