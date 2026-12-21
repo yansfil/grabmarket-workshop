@@ -1,12 +1,30 @@
 import { buildPath, InquiryDetailResponseSchema, MyInquiryResponseSchema, OrderResponseSchema, RefundPreviewResponseSchema, ROUTES } from "@grabmarket/contracts";
 import request from "supertest";
 import { describe, expect, it } from "vitest";
-import { ACCOUNT, createTestApp, loginAs, orderBody, PRODUCT } from "./support/test-app.ts";
+import { ACCOUNT, createTestApp, givePoints, loginAs, orderBody, PRODUCT } from "./support/test-app.ts";
 
-async function setup() {
+interface SetupOptions {
+  items?: { productId: number; quantity: number }[];
+  /** 주문 전에 바꿔 둘 상품 가격 */
+  prices?: { productId: number; price: number }[];
+  couponDiscount?: number;
+  usePoints?: number;
+}
+
+async function setup({ items = [{ productId: PRODUCT.socks, quantity: 3 }], prices = [], couponDiscount = 0, usePoints = 0 }: SetupOptions = {}) {
   const { app, db } = createTestApp();
+  for (const { productId, price } of prices) db.prepare("UPDATE products SET price = ? WHERE id = ?").run(price, productId);
+  if (couponDiscount > 0) {
+    db.prepare(
+      "INSERT INTO coupons (code, name, discount_amount, min_order_amount, starts_at, ends_at, issue_limit, issued_count, used_count, created_by, created_at) VALUES ('REFUND', '환불 테스트 쿠폰', ?, 0, '2020-01-01T00:00:00.000Z', '2099-12-31T00:00:00.000Z', 10, 0, 0, 1, '2020-01-01T00:00:00.000Z')",
+    ).run(couponDiscount);
+  }
+  if (usePoints > 0) givePoints(db, 2, usePoints);
   const customer = await loginAs(app, ACCOUNT.customerA);
-  const placed = await customer.post("/api/checkout").send(orderBody([{ productId: PRODUCT.socks, quantity: 3 }]));
+  const placed = await customer
+    .post("/api/checkout")
+    .send({ ...orderBody(items), ...(couponDiscount > 0 && { couponCode: "REFUND" }), usePoints })
+    .expect(201);
   const { order } = OrderResponseSchema.parse(placed.body);
   const asked = await customer
     .post(ROUTES.myInquiries)
@@ -16,11 +34,12 @@ async function setup() {
   const params = { inquiryId: inquiry.id };
   const agent = await loginAs(app, ACCOUNT.agent);
   const detail = async () => InquiryDetailResponseSchema.parse((await agent.get(buildPath(ROUTES.supportInquiry, params)).expect(200)).body);
-  const { id: orderItemId } = db.prepare("SELECT id FROM order_items WHERE order_id = ?").get(order.id) as { id: number };
+  const orderItemIds = (db.prepare("SELECT id FROM order_items WHERE order_id = ? ORDER BY id").all(order.id) as { id: number }[]).map((row) => row.id);
+  const [orderItemId = 0] = orderItemIds;
   const path = buildPath(ROUTES.supportRefundPreview, params);
   const body = { items: [{ orderItemId, quantity: 1 }] };
   const deliver = () => db.prepare("UPDATE orders SET status = 'delivered' WHERE id = ?").run(order.id);
-  return { app, db, customer, agent, orderId: order.id, detail, path, body, deliver };
+  return { app, db, customer, agent, orderId: order.id, orderItemIds, detail, path, body, deliver };
 }
 
 /** 미리 보기가 바꾸면 안 되는 것 */
@@ -41,6 +60,74 @@ describe("부분 환불 미리 보기", () => {
       expect(quote).toMatchObject({ total: 5_000, card: 5_000, points: 0 });
     }
     expect(snapshot(db)).toEqual(before);
+  });
+
+  it("29,900원 3개를 쿠폰 · 포인트로 산 주문에서 1개만 환불하는 금액을 보여 준다", async () => {
+    const { db, agent, orderItemIds, path, body, deliver } = await setup({
+      prices: [{ productId: PRODUCT.socks, price: 29_900 }],
+      couponDiscount: 3_000,
+      usePoints: 500,
+    });
+    deliver();
+    const before = snapshot(db);
+    const quote = RefundPreviewResponseSchema.parse((await agent.post(path).send(body).expect(200)).body);
+    expect(quote).toEqual({
+      lines: [{ orderItemId: orderItemIds[0], productName: "면 양말 3켤레", quantity: 1, amount: 29_900, couponShare: 1_000, refundAmount: 28_900 }],
+      total: 28_900,
+      card: 28_733,
+      points: 167,
+    });
+    expect(snapshot(db)).toEqual(before);
+  });
+
+  it("PRD 예시 주문에서 10,000원 줄의 환불 금액을 보여 준다", async () => {
+    const { agent, orderItemIds, path, deliver } = await setup({
+      items: [
+        { productId: PRODUCT.tangerine, quantity: 1 },
+        { productId: PRODUCT.charger, quantity: 1 },
+        { productId: PRODUCT.socks, quantity: 1 },
+      ],
+      prices: [
+        { productId: PRODUCT.tangerine, price: 20_000 },
+        { productId: PRODUCT.charger, price: 10_000 },
+      ],
+      couponDiscount: 3_000,
+      usePoints: 5_000,
+    });
+    deliver();
+    const response = await agent.post(path).send({ items: [{ orderItemId: orderItemIds[1], quantity: 1 }] }).expect(200);
+    expect(RefundPreviewResponseSchema.parse(response.body)).toEqual({
+      lines: [{ orderItemId: orderItemIds[1], productName: "USB-C 고속 충전기 35W", quantity: 1, amount: 10_000, couponShare: 857, refundAmount: 9_143 }],
+      total: 9_143,
+      card: 7_714,
+      points: 1_429,
+    });
+  });
+
+  it("전액 포인트로 결제한 주문은 결제사 거래가 없어도 포인트로만 환불한다", async () => {
+    // 양말 15,000원 + 배송비 3,000원을 모두 포인트로 낸다.
+    const { agent, orderItemIds, detail, path, body, deliver } = await setup({ usePoints: 18_000 });
+    deliver();
+    expect((await detail()).refund?.blockedReason).toBeNull();
+    const quote = RefundPreviewResponseSchema.parse((await agent.post(path).send(body).expect(200)).body);
+    expect(quote).toEqual({
+      lines: [{ orderItemId: orderItemIds[0], productName: "면 양말 3켤레", quantity: 1, amount: 5_000, couponShare: 0, refundAmount: 5_000 }],
+      total: 5_000,
+      card: 0,
+      points: 5_000,
+    });
+  });
+
+  it.each([
+    ["결제 내역이 없는 주문", "DELETE FROM order_payments", "결제 내역이 없는 주문이라 환불할 수 없어요"],
+    ["카드로 냈는데 결제사 거래가 없는 주문", "UPDATE order_payments SET pg_payment_id = NULL", "카드 결제의 결제사 거래가 없어 환불할 수 없어요"],
+  ])("%s은 이유를 보이고 거절한다", async (_name, sql, reason) => {
+    const { db, agent, detail, path, body, deliver } = await setup();
+    deliver();
+    db.prepare(sql).run();
+    expect((await detail()).refund?.blockedReason).toBe(reason);
+    const response = await agent.post(path).send(body).expect(409);
+    expect(response.body).toMatchObject({ error: { code: "REFUND_NOT_ALLOWED", message: reason } });
   });
 
   it("고객은 403, 로그인 전이면 401이다", async () => {
