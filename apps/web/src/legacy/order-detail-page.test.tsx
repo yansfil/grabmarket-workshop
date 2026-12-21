@@ -69,10 +69,10 @@ describe("취소 주문의 환불 예정 안내", () => {
     expect(screen.getByRole("link", { name: "1:1 문의해 주세요" })).toHaveAttribute("href", "/inquiries/new");
   });
 
-  it("취소 시각 기록이 없으면 카드 금액만 보이고 날짜는 없다", async () => {
-    serve({ points: 0, due: null });
+  it("취소 시각 기록이 없으면 카드는 금액만 보이고, 포인트 줄은 그대로다", async () => {
+    serve({ due: null });
 
-    expect(await rows()).toEqual(["카드 17,900원"]);
+    expect(await rows()).toEqual(["포인트 3,000P바로 돌려드렸어요", "카드 17,900원"]);
   });
 
   it.each([

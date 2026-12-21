@@ -2,7 +2,7 @@ import { ROUTES, buildPath } from "@grabmarket/contracts";
 import { describe, expect, it } from "vitest";
 import { ACCOUNT, createTestApp, givePoints, loginAs, orderBody, PRODUCT, type TestApp } from "./support/test-app.ts";
 
-// 감귤 1상자 17,900원 + 배송비. 금액은 주문 응답의 total과 비교한다.
+// 감귤 1상자 17,900원 + 배송비 3,000원 = 20,900원
 type Schedule = { cardDueDate: string | null; cardOverdue: boolean };
 type Detail = { refundSchedule?: Schedule; payment: { refundedAmount: number; refundedPoints: number } };
 
@@ -54,9 +54,9 @@ describe("취소 주문의 카드 환불 예정일", () => {
     givePoints(testApp.db, 2, 5000);
     const { id, customer } = await cancelledOrder(testApp, "2026-11-13T03:00:00.000Z", 3000);
 
-    const body = (await customer.get(`/api/order-extras/${String(id)}`).expect(200)).body as Detail & { order: { total: number }; payment: { paidAmount: number } };
+    const body = (await customer.get(`/api/order-extras/${String(id)}`).expect(200)).body as Detail;
     expect(body.payment.refundedPoints).toBe(3000);
-    expect(body.payment.refundedAmount).toBe(body.payment.paidAmount);
+    expect(body.payment.refundedAmount).toBe(17_900);
   });
 
   it("취소 시각 기록이 없으면 날짜와 지남을 지어내지 않는다", async () => {
