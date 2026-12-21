@@ -33,7 +33,7 @@ export const ENV_REGISTRY = {
     requirement: "optional",
     schema: z.enum(["development", "production"]),
     fallback: "production",
-    note: "development면 바깥 시스템 콘솔(/_partners 화면과 /_partners/api)이 열린다. npm run dev는 development로 띄운다. 없으면 production이고 콘솔 경로는 404",
+    note: "development면 바깥 시스템 콘솔(/_partners 화면과 /_partners/api)이 열리고 상담원 MCP(/mcp)도 열린다. npm run dev는 development로 띄운다. 없으면 production이고 콘솔 경로는 404",
   },
   PAYMENT_SECRET_KEY: {
     requirement: "optional",

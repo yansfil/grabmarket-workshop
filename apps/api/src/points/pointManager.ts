@@ -1,5 +1,5 @@
 // 포인트 적립·사용·환불·소멸
-import { log, nowIso, toInt, tx, conflict, badRequest, loadUser, emit, fmtMdHm } from "../legacy/legacyUtils.ts";
+import { log, nowIso, toInt, tx, conflict, badRequest, loadUser, emit, fmtMdHm, addMonths, getServices } from "../legacy/legacyUtils.ts";
 import * as dao from "./infra/pointDao.ts";
 import { checkUsePoints, expiresAtFor, kindText, ledgerDescription, signedAmount } from "./domain/pointPolicy.ts";
 
@@ -180,9 +180,10 @@ export function expireOld(atIso?: string): any {
   return { total: rows.length, processed: processed, points: expiredPoints, users: Object.keys(touchedUsers).length };
 }
 
-/** 고객 화면용 내역 */
-export function history(userId: any): any {
-  const rows = dao.listLedger(userId, 200);
+/** 고객 화면용 내역. months를 주면 주입된 시계 기준 최근 그 개월 수 안의 내역만. 잔액은 기간과 상관없다 */
+export function history(userId: any, months?: number): any {
+  const since = months ? addMonths(getServices().clock.now(), -months).toISOString() : undefined;
+  const rows = dao.listLedger(userId, 200, since);
   return {
     balance: getBalance(userId),
     history: rows.map((r: any) => ({
