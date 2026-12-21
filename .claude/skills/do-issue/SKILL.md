@@ -24,7 +24,7 @@ PRD: `$ARGUMENTS`
 
 ## 순서
 
-1. **준비**: PRD를 읽는다. `git rev-parse HEAD`를 시작점으로 적어 둔다. `node_modules`가 없으면 `npm ci`를 돌린다.
+1. **준비**: PRD 파일이 이 작업 폴더에 없으면, 원래 폴더의 브랜치(`git worktree list`의 첫 줄)를 `git merge`로 받는다. PRD를 읽는다. `git rev-parse HEAD`를 시작점으로 적어 둔다. `node_modules`가 없으면 `npm ci`를 돌린다.
 2. **구현**: `/implement`의 순서대로 PRD 전체를 만든다. 테스트는 `TESTING.md`를 따른다. 끝나면 커밋한다.
 3. **리뷰**: `/review-work`의 순서대로 시작점부터 리뷰한다. 확인 담당이 「맞음」으로 판정한 지적만 고치고 커밋한다. 리뷰는 한 번만 돌린다.
 4. **검사**: 커밋한 뒤 `npm run ci`를 돌린다. 실패하면 로그를 보고 고쳐 다시 돌린다. 두 번 고쳐도 실패하면 멈춘다. 이것과 따로, 끝내려 할 때마다 Hook이 `npm run verify`를 돌려 실패하면 돌려보낸다.
