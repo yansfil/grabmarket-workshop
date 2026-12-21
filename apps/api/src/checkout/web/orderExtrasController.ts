@@ -1,6 +1,6 @@
 // 주문 상세 (결제 내역·배송·취소·반품 정보를 같이 싣는다)
 import type { Router } from "express";
-import { courierName, fmtMdHm, getDb, isAdmin, loadPayment, mustLogin, notFoundError, ok, one, paramInt, wrap } from "../../legacy/legacyUtils.ts";
+import { addBusinessDays, addHours, courierName, fmtMdHm, getDb, getServices, isAdmin, loadPayment, mustLogin, notFoundError, ok, one, paramInt, wrap, ymd } from "../../legacy/legacyUtils.ts";
 import { SqliteOrderRepository } from "../../orders/infra/sqlite-order-repository.ts";
 import { toOrderDetailDto } from "../../orders/web/order-mapper.ts";
 import { isCancellable } from "../../orders/domain/order-status.ts";
@@ -22,10 +22,24 @@ export function paymentDto(pay: any): any {
   };
 }
 
+const CARD_REFUND_BUSINESS_DAYS = 3;
+
+// legacyUtils의 날짜 계산은 UTC 날짜 기준이라, 9시간을 더해 한국 날짜를 만들어 넘긴다.
+function kstDate(value: string | Date): string {
+  return ymd(addHours(value, 9));
+}
+
+/** 카드 환불 예정일(한국 날짜)과 지남 여부. 취소 시각 기록이 없으면 날짜를 지어내지 않는다. */
+function cardRefundSchedule(cancelledAt: string | null): { cardDueDate: string | null; cardOverdue: boolean } {
+  if (!cancelledAt) return { cardDueDate: null, cardOverdue: false };
+  const cardDueDate = ymd(addBusinessDays(kstDate(cancelledAt), CARD_REFUND_BUSINESS_DAYS));
+  return { cardDueDate, cardOverdue: kstDate(getServices().clock.now()) > cardDueDate };
+}
+
 function cancelInfo(order: any): any {
   if (order.status === "cancelled") {
     const c = one("SELECT * FROM order_cancellations WHERE order_id = ?", order.id);
-    return { cancellable: false, cancelBlockedReason: "이미 취소된 주문이에요.", cancelledAt: c ? c.created_at : null, cancelledAtText: c ? fmtMdHm(c.created_at) : null };
+    return { cancellable: false, cancelBlockedReason: "이미 취소된 주문이에요.", cancelledAt: c ? c.created_at : null, cancelledAtText: c ? fmtMdHm(c.created_at) : null, refundSchedule: cardRefundSchedule(c ? c.created_at : null) };
   }
   if (isCancellable(order.status)) return { cancellable: true, cancelBlockedReason: null, cancelledAt: null, cancelledAtText: null };
   return {
