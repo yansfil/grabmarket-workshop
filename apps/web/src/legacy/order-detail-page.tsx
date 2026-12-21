@@ -161,6 +161,7 @@ function OrderDetailView({ data }: { data: any }) {
         </div>
         <aside aria-label="결제 정보" className="rounded-md border border-line bg-ground p-6">
           <PaymentRows order={order} pay={pay} />
+          {order.status === "cancelled" && pay && <RefundSchedule pay={pay} schedule={data.refundSchedule} />}
           <dl className="mt-4 flex flex-col gap-3 border-t border-line pt-4 text-sm">
             <div className="flex justify-between gap-4">
               <dt className="shrink-0 text-ink-3">결제 수단</dt>
@@ -290,6 +291,50 @@ function PaymentRows({ order, pay }: { order: any; pay: any }) {
       )}
     </dl>
   );
+}
+
+/** 취소한 주문의 환불 수단별 예정. 환불이 0원인 수단의 줄은 숨긴다. */
+function RefundSchedule({ pay, schedule }: { pay: any; schedule: { cardDueDate: string | null; cardOverdue: boolean } }) {
+  const card = pay.refundedAmount;
+  const points = pay.refundedPoints;
+  if (card <= 0 && points <= 0) return null;
+  return (
+    <section aria-labelledby="refund-schedule" className="mt-4 border-t border-line pt-4 text-sm">
+      <h2 id="refund-schedule" className="font-bold text-ink">
+        환불 예정
+      </h2>
+      <ul className="mt-3 flex flex-col gap-3">
+        {points > 0 && (
+          <li className="flex justify-between gap-3">
+            <span className="text-ink-3">포인트 {pointText(points)}</span>
+            <span className="text-right font-semibold text-ink">바로 돌려드렸어요</span>
+          </li>
+        )}
+        {card > 0 && (
+          <li className="flex flex-col gap-1">
+            <div className="flex justify-between gap-3">
+              <span className="text-ink-3">카드 {wonText(card)}</span>
+              {schedule.cardDueDate && <span className="text-right font-semibold text-ink">{monthDayText(schedule.cardDueDate)}까지</span>}
+            </div>
+            {schedule.cardOverdue && (
+              <p className="text-xs text-ink-3">
+                지났는데 안 들어왔으면{" "}
+                <Link to="/inquiries/new" className="font-bold text-ink underline underline-offset-2">
+                  1:1 문의해 주세요
+                </Link>
+              </p>
+            )}
+          </li>
+        )}
+      </ul>
+    </section>
+  );
+}
+
+/** "2026-12-28" → "12월 28일" */
+function monthDayText(date: string): string {
+  const [, month, day] = date.split("-");
+  return `${Number(month)}월 ${Number(day)}일`;
 }
 
 function CancelDialog({ order, pay, onClose, onDone }: { order: any; pay: any; onClose: () => void; onDone: () => void }) {
