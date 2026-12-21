@@ -1,6 +1,9 @@
 {
   "language": "korean",
-  "attribution": { "commit": "", "pr": "" },
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
   "showThinkingSummaries": true,
   "permissions": {
     "deny": [
@@ -24,8 +27,17 @@
     "SessionStart": [
       {
         "matcher": "startup|resume|clear",
-        "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/git-status.mjs\"", "timeout": 30 }]
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/git-status.mjs\"",
+            "timeout": 30
+          }
+        ]
       }
     ]
+  },
+  "worktree": {
+    "baseRef": "head"
   }
 }
