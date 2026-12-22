@@ -35,6 +35,17 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-prd-synced.mjs\"",
+            "timeout": 30
+          }
+        ]
+      }
     ]
   },
   "worktree": {

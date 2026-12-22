@@ -1,4 +1,4 @@
-// npm run verify: Node 확인 → 타입 검사 → lint → 테스트 → 빌드.
+// npm run verify: Node 확인 → 타입 검사 → lint → 문서 경로 → 테스트 → 빌드.
 // 도구를 셸이나 npm을 거치지 않고 현재 node(process.execPath)로 직접 실행하므로 Mac·Windows·Linux에서 같게 돈다.
 // 실패하면 단계 이름을 보이고 0이 아닌 코드로 멈춘다.
 // `--only <단계 키>`로 한 단계만 돌릴 수 있다(npm run typecheck·lint·build가 쓴다).
@@ -45,6 +45,7 @@ const steps = [
   { key: "node", name: "Node 확인", run: checkNode },
   { key: "typecheck", name: "타입 검사", run: typecheck },
   { key: "lint", name: "lint", run: () => run([binOf(root, "eslint", "bin/eslint.js"), ".", "--max-warnings", "0"]) },
+  { key: "docs", name: "문서 경로", run: () => run([path.join("scripts", "check-doc-paths.mjs")]) },
   { key: "test", name: "테스트", run: () => run([binOf(root, "vitest", "vitest.mjs"), "run"]) },
   { key: "build", name: "빌드", run: () => run([binOf(webDir, "vite", "bin/vite.js"), "build"], webDir) },
 ];

@@ -17,6 +17,7 @@
     "claude:reset": "node scripts/claude-reset.mjs",
     "checkpoint": "node scripts/checkpoint.mjs",
     "verify": "node scripts/verify.mjs",
+    "check:docs": "node scripts/verify.mjs --only docs",
     "ci": "node scripts/ci.mjs",
     "dev": "node scripts/dev.mjs",
     "typecheck": "node scripts/verify.mjs --only typecheck",
