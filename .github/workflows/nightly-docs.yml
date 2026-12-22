@@ -1,0 +1,25 @@
+# 매일 밤 문서 점검. 기본 브랜치에서만 돌고, 저장소에 ANTHROPIC_API_KEY가 있어야 한다.
+name: 매일 밤 문서 점검
+on:
+  schedule:
+    - cron: "0 17 * * *" # UTC 17시 = 한국 시간 새벽 2시
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: anthropics/claude-code-action@v1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            .claude/skills/review-docs/SKILL.md를 읽고 그대로 점검해줘.
+            찾은 것이 있으면 gh issue create로 이슈 하나에 모아 올려줘. 없으면 아무것도 올리지 마.
+          claude_args: |
+            --model sonnet
+            --allowedTools "Read,Grep,Glob,Bash(gh issue create:*)"
