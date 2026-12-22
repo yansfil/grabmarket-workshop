@@ -39,6 +39,13 @@ export default tseslint.config(
     },
   },
   {
+    // 경계: 새 방식 모듈의 domain은 바깥 계층을 모른다. 옛 방식 모듈은 아직 지키지 못해 뺀다.
+    files: ["apps/api/src/{auth,catalog,events,inventory,orders,partners,reviews,shared,support}/domain/**/*.ts"],
+    rules: {
+      "no-restricted-imports": ["error", { patterns: [{ group: ["**/infra/**", "**/application/**", "**/web/**"], message: "domain은 바깥 계층을 모른다. 필요한 것은 domain에 인터페이스로 적고 infra가 구현한다." }] }],
+    },
+  },
+  {
     files: ["apps/web/**/*.{ts,tsx}"],
     extends: [reactHooks.configs.flat.recommended],
     languageOptions: { globals: globals.browser },
