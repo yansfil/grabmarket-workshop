@@ -2,6 +2,12 @@
 name: codemap
 description: 레포를 나눠 조사해 코드맵(docs/codemap.md)과 폴더 길잡이(폴더의 CLAUDE.md)를 만들거나 고친다. "/codemap", "코드맵 만들어줘", "코드맵 고쳐줘" 요청이나, 폴더가 새로 생기거나 옮겨진 뒤에 쓴다. 코드 한 곳만 찾을 때는 쓰지 않는다.
 argument-hint: <조사할 폴더, 비우면 레포 전체>
+hooks:
+  Stop:
+    - hooks:
+        - type: command
+          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/check-codemap-done.mjs"
+          timeout: 30
 ---
 
 # 코드맵
@@ -15,7 +21,7 @@ argument-hint: <조사할 폴더, 비우면 레포 전체>
 1. 목록: `git ls-files`로 조사할 폴더 목록을 뽑아 `.work/codemap/checklist.md`에 체크리스트로 만든다. 폴더 이름을 기억으로 적지 않는다.
 2. 나눠 읽기: 서브에이전트(Explore, 모델 haiku)에게 폴더를 셋이나 넷씩 묶어 동시에 맡긴다. 폴더마다 다섯 줄 안으로 받는다: 무엇을 하나, 먼저 볼 파일, 부르는 곳과 불리는 곳, 코드만 봐서는 모르는 함정, 확인 못 한 것.
 3. 모아 적기: 아래 두 문서를 쓴다. 함정은 직접 그 줄을 열어 맞는지 보고 적는다. 끝난 폴더는 체크한다.
-4. 빈 칸 세기: 체크 안 된 폴더가 있으면 2로 돌아간다. 다 됐으면 `node scripts/check-doc-paths.mjs`를 돌려 없는 경로를 고친다.
+4. 빈 칸 세기: 체크 안 된 폴더가 있으면 2로 돌아간다. 끝내려는 순간 Hook도 빈 칸을 세고, 남았으면 돌려보낸다. 다 됐으면 `node scripts/check-doc-paths.mjs`를 돌려 없는 경로를 고친다.
 
 ## 문서 모양
 
