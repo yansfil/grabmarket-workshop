@@ -10,7 +10,8 @@
       "Read(.env)",
       "Bash(sqlite3:*)",
       "Bash(/usr/bin/sqlite3:*)",
-      "Edit(/apps/api/src/mcp/**)"
+      "Edit(/apps/api/src/mcp/**)",
+      "Read(/packages/contracts/generated/**)"
     ],
     "allow": [
       "mcp__grabmarket-cs__*",
