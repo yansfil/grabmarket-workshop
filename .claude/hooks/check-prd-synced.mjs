@@ -18,7 +18,7 @@ for (const line of readFileSync(input.transcript_path, "utf8").split("\n")) {
   if (!Array.isArray(content)) continue;
   for (const use of content) {
     if (use.type !== "tool_use") continue;
-    for (const [, feature] of JSON.stringify(use.input).matchAll(/\.work\/([\w가-힣.-]+)\/prd\.md/g)) features.add(feature);
+    for (const [, feature] of JSON.stringify(use.input).replace(/\\+/g, "/").matchAll(/\.work\/([\w가-힣.-]+)\/prd\.md/g)) features.add(feature);
     if (!/^(Edit|Write)$/.test(use.name)) continue;
     if (!/^(\.work|docs|\.\.)\//.test(inRepo(use.input.file_path))) editedCode = true;
   }
