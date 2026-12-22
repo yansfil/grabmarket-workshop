@@ -39,5 +39,5 @@
 
 ## 모듈 밖에서 포인트를 만지는 곳
 
-- 호출: `checkout/application/`(`use` · `earn` · 검사), `legacy/orderHooks.ts`(취소 반환), `returns/returnManager.ts`(반품 반환), `batch/application/jobs.ts`(소멸, 30일 전 알림)
+- 호출: `checkout/application/`(`use` · `earn` · 검사), `legacy/orderHooks.ts`(취소 반환), `returns/returnManager.ts`(반품 반환), `batch/application/jobs.ts`(소멸, 30일 전 알림), `legacy/accountSummary.ts`(잔액 · 소멸 예정 조회)
 - 표 직접 접근: `partners/infra/sqlite-partner-point-repository.ts`(결제 직전 잔액 확인), `settlement/infra/reportQueries.ts`(집계), `legacy/legacySeed.ts`(시드. 적립 · 소멸을 따로 구현)
