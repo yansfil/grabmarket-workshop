@@ -8,6 +8,7 @@ hooks:
         - type: command
           command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/check-codemap-done.mjs"
           timeout: 30
+          once: true
 ---
 
 # 코드맵
